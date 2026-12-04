@@ -38,6 +38,12 @@ if RENDER_HOST:
     ALLOWED_HOSTS.append(RENDER_HOST)
     CSRF_TRUSTED_ORIGINS.append(f"https://{RENDER_HOST}")
 
+# Vercel sets VERCEL=1 during builds and at runtime. This covers the main
+# address (yourapp.vercel.app) and preview deployments.
+ON_VERCEL = bool(os.environ.get("VERCEL"))
+if ON_VERCEL:
+    ALLOWED_HOSTS.append(".vercel.app")
+    CSRF_TRUSTED_ORIGINS.append("https://*.vercel.app")
 
 # This app has no database: the model is loaded from files in predictor/model/.
 INSTALLED_APPS = [
@@ -83,7 +89,14 @@ USE_TZ = True
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 STORAGES = {
-    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    # Vercel runs collectstatic itself and serves the files from its CDN, so it
+    # gets Django's standard storage. Other hosts use WhiteNoise.
+    "staticfiles": {
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"
+        if ON_VERCEL
+        else "whitenoise.storage.CompressedStaticFilesStorage"
+    },
 }
 
 # Extra protection that only makes sense on a live HTTPS site
