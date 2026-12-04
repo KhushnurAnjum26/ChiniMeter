@@ -1,0 +1,12 @@
+{# Diverging bars. Needs: factors (list from ml.predict) #}
+<ul class="factors">
+  {% for f in factors %}
+  <li class="factor {{ f.direction }}">
+    <span class="factor-name">{{ f.label }}<span class="factor-value">{{ f.value_text }}</span></span>
+    <span class="factor-bar" aria-hidden="true"><i style="--size: {{ f.bar_percent }}%"></i></span>
+    <span class="factor-effect">
+      {% if f.direction == 'up' %}<span class="visually-hidden">Raised by </span>{% elif f.direction == 'down' %}<span class="visually-hidden">Lowered by </span>{% endif %}{{ f.effect_text }}
+    </span>
+  </li>
+  {% endfor %}
+</ul>

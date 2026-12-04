@@ -1,0 +1,54 @@
+{% extends "predictor/base.html" %}
+
+{% block content %}
+<section class="hero">
+  <div>
+    <h1>Estimate your chance of diabetes from eight health values</h1>
+    <p class="lede">Enter results from a check-up and a glucose test. A model trained on {{ rows }} patient records gives your risk as a percentage and shows which values moved it.</p>
+    <div class="actions">
+      <a class="button" href="{% url 'check' %}">Check your risk</a>
+      <a class="button quiet" href="{% url 'about' %}">How the model works</a>
+    </div>
+  </div>
+
+  <div class="panel sample level-{{ sample.risk_level }}" aria-labelledby="sample-title">
+    <div class="sample-head">
+      <h2 id="sample-title" class="small muted">Higher-risk example, a real record from the data</h2>
+    </div>
+    <div class="risk-figure">
+      <span class="risk-number">{{ sample.percent_text }}<small>%</small></span>
+      <span class="risk-badge">{{ sample.risk_label }} risk</span>
+    </div>
+    {% include "predictor/_scale.html" with result=sample you_label="This person" %}
+    {% include "predictor/_factors.html" with factors=sample_factors %}
+    <p class="small space-top"><a href="{{ sample_url }}">Open this example in the form</a></p>
+  </div>
+</section>
+
+<section aria-labelledby="need-title">
+  <h2 id="need-title">What you'll need</h2>
+  <p class="muted space-top-s">Most of these are on a routine blood test report. The last three are optional.</p>
+  <table class="need-table">
+    <thead>
+      <tr><th scope="col">Value</th><th scope="col">Unit</th><th scope="col">Where to find it</th></tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">Age</th><td>years</td><td>The data covers adults aged 21 and over.</td></tr>
+      <tr><th scope="row">Pregnancies</th><td>count</td><td>Number of times pregnant. Enter 0 if none.</td></tr>
+      <tr><th scope="row">BMI</th><td>kg/m²</td><td>From your height and weight. The form can work it out for you.</td></tr>
+      <tr><th scope="row">Glucose</th><td>mg/dL</td><td>The 2-hour reading of an oral glucose tolerance test (OGTT). If your report shows mmol/L, multiply by 18.</td></tr>
+      <tr><th scope="row">Blood pressure</th><td>mm Hg</td><td>The lower number of any reading, like the 80 in 120/80.</td></tr>
+      <tr><th scope="row">Insulin <span class="optional">optional</span></th><td>µU/mL</td><td>A 2-hour serum insulin test.</td></tr>
+      <tr><th scope="row">Skin thickness <span class="optional">optional</span></th><td>mm</td><td>Triceps skinfold, measured with calipers.</td></tr>
+      <tr><th scope="row">Family history score <span class="optional">optional</span></th><td>score</td><td>The diabetes pedigree function, based on relatives with diabetes.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <div class="note">
+    <h2>A learning project, not a diagnosis</h2>
+    <p>The model is right for {{ accuracy }}% of people in its test set, and it misses some people who do have diabetes. Use it to explore how the model reasons. If you're concerned about diabetes, ask a doctor about an HbA1c or glucose test. <a href="{% url 'about' %}">See the full test results</a>.</p>
+  </div>
+</section>
+{% endblock %}

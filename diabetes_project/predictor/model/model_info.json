@@ -1,0 +1,62 @@
+{
+  "dataset": {
+    "name": "Pima Indians Diabetes Database",
+    "rows": 768,
+    "with_diabetes": 268,
+    "without_diabetes": 500,
+    "age_min": 21,
+    "age_max": 81
+  },
+  "model": "Logistic regression",
+  "sklearn_version": "1.7.0",
+  "split": {
+    "test_size": 0.2,
+    "random_state": 1,
+    "train_rows": 614,
+    "test_rows": 154
+  },
+  "metrics": {
+    "accuracy": 0.7792,
+    "precision": 0.7442,
+    "recall": 0.5818,
+    "f1": 0.6531,
+    "roc_auc": 0.8674,
+    "baseline_accuracy": 0.6429
+  },
+  "confusion_matrix": {
+    "tn": 88,
+    "fp": 11,
+    "fn": 23,
+    "tp": 32
+  },
+  "intercept": -0.8455877393501686,
+  "coefficients": {
+    "Pregnancies": 0.40251477439075856,
+    "Glucose": 1.0860397292159027,
+    "BloodPressure": -0.13569755990633278,
+    "SkinThickness": 0.007925417011020298,
+    "Insulin": -0.07298518087796776,
+    "BMI": 0.6515978930246651,
+    "DiabetesPedigreeFunction": 0.22166459944117697,
+    "Age": 0.16137742399898544
+  },
+  "fill_values": {
+    "Glucose": 121.6867627785059,
+    "BloodPressure": 72.40518417462484,
+    "SkinThickness": 29.0,
+    "Insulin": 125.0,
+    "BMI": 32.3
+  },
+  "missing_counts": {
+    "Glucose": 5,
+    "BloodPressure": 35,
+    "SkinThickness": 227,
+    "Insulin": 374,
+    "BMI": 11
+  },
+  "defaults_for_blank": {
+    "SkinThickness": 29.0,
+    "Insulin": 125.0,
+    "DiabetesPedigreeFunction": 0.3725
+  }
+}

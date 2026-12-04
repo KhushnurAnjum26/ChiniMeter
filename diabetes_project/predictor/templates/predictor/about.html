@@ -1,0 +1,103 @@
+{% extends "predictor/base.html" %}
+
+{% block title %}About the model – ChiniMeter{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>About the model</h1>
+  <p class="lede">A logistic regression model, trained with scikit-learn on the {{ info.dataset.name }}. Here's how well it does, what it pays attention to, and where it falls short.</p>
+</div>
+
+<section aria-labelledby="results-title">
+  <h2 id="results-title">How well it does</h2>
+  <p class="muted space-top-s prose">Tested on {{ info.split.test_rows }} records it never saw during training ({{ info.split.train_rows }} were used to train it).</p>
+  <dl class="metrics">
+    <div class="metric">
+      <dt>Accuracy</dt>
+      <dd><span class="value">{{ accuracy }}%</span><span class="explain">Right for {{ correct }} of the {{ info.split.test_rows }} people in the test set.</span></dd>
+    </div>
+    <div class="metric">
+      <dt>Precision</dt>
+      <dd><span class="value">{{ precision }}%</span><span class="explain">Of the {{ flagged }} people it flagged as likely diabetic, {{ cm.tp }} really were.</span></dd>
+    </div>
+    <div class="metric">
+      <dt>Recall</dt>
+      <dd><span class="value">{{ recall }}%</span><span class="explain">It found {{ cm.tp }} of the {{ diabetic_in_test }} people who had diabetes and missed {{ cm.fn }}.</span></dd>
+    </div>
+    <div class="metric">
+      <dt>ROC-AUC</dt>
+      <dd><span class="value">{{ auc }}</span><span class="explain">How well it ranks people with diabetes above people without: 0.5 is guessing, 1 is perfect.</span></dd>
+    </div>
+  </dl>
+  <p class="space-top prose">For comparison, answering "no diabetes" for everyone would already be right {{ baseline }}% of the time, because most people in the data don't have it. The model beats that by {{ beats_baseline_by }} points.</p>
+
+  <table class="matrix">
+    <caption class="visually-hidden">Test set results: predictions against what was true</caption>
+    <thead>
+      <tr><th scope="col"></th><th scope="col">Predicted no diabetes</th><th scope="col">Predicted diabetes</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">Didn't have diabetes</th>
+        <td class="right">{{ cm.tn }}<small>correct</small></td>
+        <td class="wrong">{{ cm.fp }}<small>false alarm</small></td>
+      </tr>
+      <tr>
+        <th scope="row">Had diabetes</th>
+        <td class="wrong">{{ cm.fn }}<small>missed</small></td>
+        <td class="right">{{ cm.tp }}<small>correct</small></td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="weights" aria-labelledby="weights-title">
+  <h2 id="weights-title">Which values matter most</h2>
+  <p class="muted space-top-s prose">These are the model's weights after every value is put on the same scale. A bigger bar means that value moves the estimate more. Someone with average values for everything gets an estimate of {{ average_percent }}%.</p>
+  <div class="bar-legend space-top" aria-hidden="true">
+    <span></span>
+    <span class="ends"><span>Higher value lowers risk</span><span>Higher value raises risk</span></span>
+    <span></span>
+  </div>
+  {% include "predictor/_factors.html" with factors=weights %}
+  <p class="space-top prose">Glucose matters most, followed by BMI and the number of pregnancies. Two weights point the opposite way from what doctors would expect: in this data, higher blood pressure and higher insulin slightly lower the estimate. Small datasets pick up quirks like this, which is one reason the model shouldn't be used for real medical decisions.</p>
+</section>
+
+<section class="two-col">
+  <div>
+    <h2>Missing values</h2>
+    <p class="space-top-s">The dataset records some missing measurements as 0, which isn't possible for glucose, blood pressure, skin thickness, insulin or BMI. Before training, those zeros were replaced with the column's mean or median. Insulin was missing for {{ missing_insulin }} of {{ info.dataset.rows }} people, and skin thickness for {{ missing_skin }}.</p>
+    <p class="space-top-s">When you leave an optional field blank, the app uses the same kind of typical value:</p>
+    <ul class="plain-list">
+      {% for name, value in defaults %}<li>{{ name }}: {{ value }}</li>{% endfor %}
+    </ul>
+  </div>
+  <div>
+    <h2>Limitations</h2>
+    <ul class="plain-list">
+      <li>Everyone in the data is a woman of Pima heritage aged {{ info.dataset.age_min }} to {{ info.dataset.age_max }}, so estimates for men, younger people and other populations are less reliable.</li>
+      <li>{{ info.dataset.rows }} records is a small dataset for a medical model.</li>
+      <li>Glucose has to be the 2-hour OGTT reading. A fasting or random reading will give a misleading result.</li>
+      <li>The model hasn't been tested in a clinical setting.</li>
+    </ul>
+  </div>
+</section>
+
+<section aria-labelledby="api-title">
+  <h2 id="api-title">Use the API</h2>
+  <p class="muted space-top-s prose">Send the same eight values as JSON. Optional fields can be left out.</p>
+  <pre><code>curl -X POST {{ request.scheme }}://{{ request.get_host }}{% url 'api_predict' %} \
+  -H "Content-Type: application/json" \
+  -d '{{ api_request }}'</code></pre>
+  <p class="muted space-top prose">Response (shortened):</p>
+  <pre><code>{{ api_response }}</code></pre>
+</section>
+
+<section aria-labelledby="data-title">
+  <h2 id="data-title">Data and training</h2>
+  <div class="prose space-top-s">
+    <p>The {{ info.dataset.name }} comes from the National Institute of Diabetes and Digestive and Kidney Diseases and is shared publicly through the UCI Machine Learning Repository and Kaggle. It has {{ info.dataset.rows }} records: {{ info.dataset.with_diabetes }} with diabetes and {{ info.dataset.without_diabetes }} without.</p>
+    <p>Every value is standardised with <code>StandardScaler</code>, the data is split 80/20 with a fixed random seed, and a <code>LogisticRegression</code> is trained on the larger part (scikit-learn {{ info.sklearn_version }}). The steps are in <code>notebooks/model_training.ipynb</code>, and <code>python ml/train_model.py</code> repeats them and saves the model this site uses.</p>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,20 @@
+{# Reference-range bar. Needs: result (from ml.predict) #}
+<div class="scale" style="--you: {{ result.percent }}%; --average: {{ result.average_percent }}%;"
+     role="img"
+     aria-label="Estimated risk {{ result.percent_text }}%. An average person in the data: {{ result.average_percent }}%. The model's cut-off: 50%.">
+  <div class="scale-track"></div>
+  <div class="scale-average"></div>
+  <div class="scale-cutoff"></div>
+  <div class="scale-dot"></div>
+  <div class="scale-label">{% if you_label %}{{ you_label }}{% else %}You{% endif %}: {{ result.percent_text }}%</div>
+  <div class="scale-ticks" aria-hidden="true">
+    <span style="left: 0">0%</span>
+    <span style="left: 25%">25%</span>
+    <span style="left: 50%">50%</span>
+    <span style="left: 100%">100%</span>
+  </div>
+</div>
+<div class="scale-legend">
+  <span class="key key-average">Average person in the data: {{ result.average_percent }}%</span>
+  <span class="key key-cutoff">Model's cut-off: 50%</span>
+</div>

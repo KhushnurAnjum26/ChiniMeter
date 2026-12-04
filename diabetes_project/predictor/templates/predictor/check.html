@@ -1,0 +1,90 @@
+{% extends "predictor/base.html" %}
+{% load static %}
+
+{% block title %}Check your risk – ChiniMeter{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>Check your risk</h1>
+  <p class="lede">Enter your values below. You can leave optional fields blank, and the model will use a typical value from the data instead.</p>
+</div>
+
+<div class="check-layout">
+  <form method="post" action="{% url 'check' %}" novalidate>
+    {% csrf_token %}
+
+    {% if form.errors %}
+    <div class="form-errors" role="alert">Fix the highlighted values to see your estimate.</div>
+    {% endif %}
+
+    {% for title, fields in form.groups %}
+    <fieldset>
+      <legend>{{ title }}</legend>
+      <div class="fields">
+        {% for field in fields %}
+        <div class="field{% if field.errors %} has-error{% endif %}">
+          <label for="{{ field.auto_id }}">
+            <span>{{ field.label }}</span>
+            {% if not field.field.required %}<span class="optional">Optional</span>{% endif %}
+          </label>
+          <div class="input-wrap">
+            {{ field }}
+            {% if field.field.unit %}<span class="unit" aria-hidden="true">{{ field.field.unit }}</span>{% endif %}
+          </div>
+          {% if field.errors %}<p class="error" id="{{ field.auto_id }}_error">{{ field.errors.0 }}</p>{% endif %}
+          <p class="help" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</p>
+
+          {% if field.name == "bmi" %}
+          <details class="bmi-helper" data-bmi-helper hidden>
+            <summary>Work it out from height and weight</summary>
+            <div class="bmi-inputs">
+              <div>
+                <label for="bmi-height">Height</label>
+                <div class="input-wrap">
+                  <input id="bmi-height" type="number" inputmode="decimal" min="100" max="230" step="any" placeholder="e.g. 160">
+                  <span class="unit" aria-hidden="true">cm</span>
+                </div>
+              </div>
+              <div>
+                <label for="bmi-weight">Weight</label>
+                <div class="input-wrap">
+                  <input id="bmi-weight" type="number" inputmode="decimal" min="25" max="250" step="any" placeholder="e.g. 60">
+                  <span class="unit" aria-hidden="true">kg</span>
+                </div>
+              </div>
+              <div class="bmi-out">
+                <span aria-live="polite" data-bmi-result>Enter both to see your BMI.</span>
+                <button type="button" data-bmi-use disabled>Use this BMI</button>
+              </div>
+            </div>
+          </details>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </fieldset>
+    {% endfor %}
+
+    <div class="form-submit">
+      <button class="button" type="submit">Estimate my risk</button>
+    </div>
+  </form>
+
+  <aside class="side" aria-label="Help">
+    <div class="panel">
+      <h2>No test results to hand?</h2>
+      <p class="muted">Fill the form with a real record from the dataset to see how the model responds.</p>
+      <div class="example-list">
+        {% for example in examples %}
+        <a class="button quiet" href="{{ example.url }}">{{ example.name }}</a>
+        {% endfor %}
+      </div>
+    </div>
+    <p class="small muted">Your values aren't saved. They're used once to work out the estimate and then discarded.</p>
+  </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'predictor/js/check.js' %}" defer></script>
+{% endblock %}

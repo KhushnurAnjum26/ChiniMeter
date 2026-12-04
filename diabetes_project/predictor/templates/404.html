@@ -1,0 +1,14 @@
+{% extends "predictor/base.html" %}
+
+{% block title %}Page not found – ChiniMeter{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>Page not found</h1>
+  <p class="lede">This address doesn't match any page on the site. Check the link, or start from one of these pages.</p>
+</div>
+<div class="actions">
+  <a class="button" href="{% url 'check' %}">Check your risk</a>
+  <a class="button quiet" href="{% url 'home' %}">Go to the home page</a>
+</div>
+{% endblock %}

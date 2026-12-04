@@ -1,0 +1,37 @@
+{% extends "predictor/base.html" %}
+
+{% block title %}Your estimate: {{ result.percent_text }}% – ChiniMeter{% endblock %}
+
+{% block content %}
+<section class="result-top level-{{ result.risk_level }}">
+  <h1>Your estimated risk</h1>
+  <div class="risk-figure">
+    <span class="risk-number">{{ result.percent_text }}<small>%</small></span>
+    <span class="risk-badge">{{ result.risk_label }} risk</span>
+  </div>
+  <p class="summary">{{ result.summary }}</p>
+  {% include "predictor/_scale.html" with result=result %}
+</section>
+
+<section class="result-factors" aria-labelledby="factors-title">
+  <h2 id="factors-title">What moved your estimate</h2>
+  <p class="muted">Each bar shows what one of your values would do on its own to an average person in the data, whose estimate is {{ result.average_percent }}%. For example, +10 pts would take them from {{ result.average_percent }}% to {{ result.average_percent|add:10 }}%.</p>
+  <div class="bar-legend" aria-hidden="true">
+    <span></span>
+    <span class="ends"><span>Lowered your risk</span><span>Raised your risk</span></span>
+    <span></span>
+  </div>
+  {% include "predictor/_factors.html" with factors=result.factors %}
+  <div class="actions space-top-l">
+    <a class="button" href="{{ edit_url }}">Change these values</a>
+    <a class="button quiet" href="{% url 'about' %}">How the model works</a>
+  </div>
+</section>
+
+<section>
+  <div class="note">
+    <h2>What this estimate can and can't tell you</h2>
+    <p>It's a statistical estimate from a model trained on 768 women aged 21 to 81 of Pima heritage, so it may be less accurate for other people. It can't diagnose diabetes. An HbA1c or fasting glucose test, read by a doctor, is the way to know for sure.</p>
+  </div>
+</section>
+{% endblock %}
