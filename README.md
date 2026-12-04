@@ -232,7 +232,7 @@ The Pima Indians Diabetes Database, originally from the National Institute of Di
 - [x] Train and evaluate the model
 - [x] Web form, result page with explanations, and model page
 - [x] JSON API and automated tests
-- [ ] Deploy a live demo
+- [x] Deploy a live demo
 - [ ] Compare with random forest and gradient boosting, using cross-validation
 
 ## Author
